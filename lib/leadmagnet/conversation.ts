@@ -47,11 +47,61 @@ export function isKnownSign(value: string): boolean {
   return value in SIGN_ALIASES;
 }
 
-/** Map a user's answer to a canonical sign name, or null if unrecognized. */
+// Zodiac glyphs (and their emoji variants, which append U+FE0F). Accepting the
+// raw symbol means a user can answer the sign question with "♌" instead of
+// spelling "Leo".
+const SIGN_SYMBOLS: Record<string, string> = {
+  "\u2648": "Aries",
+  "\u2649": "Taurus",
+  "\u264a": "Gemini",
+  "\u264b": "Cancer",
+  "\u264c": "Leo",
+  "\u264d": "Virgo",
+  "\u264e": "Libra",
+  "\u264f": "Scorpio",
+  "\u2650": "Sagittarius",
+  "\u2651": "Capricorn",
+  "\u2652": "Aquarius",
+  "\u2653": "Pisces",
+};
+
+/**
+ * Map a user's answer to a canonical sign name, or null if unrecognized.
+ *
+ * Accepts, in addition to an exact sign/alias ("Leo", "lion", "bélier"):
+ *  - a zodiac glyph or emoji ("♌", "♌️")
+ *  - a sign name embedded in a short sentence ("I'm a Leo", "my sign is cancer")
+ */
 export function parseSignAnswer(raw: string): string | null {
-  const normalized = raw.trim().toLowerCase();
-  if (!normalized) return null;
-  return SIGN_ALIASES[normalized] ?? null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  // Bare glyph answer — it has no letters, so check the symbols directly.
+  if (trimmed.length <= 4 && /^[\u2648-\u2653\uFE0F\s]+$/.test(trimmed)) {
+    for (const char of trimmed) {
+      const sign = SIGN_SYMBOLS[char];
+      if (sign) return sign;
+    }
+  }
+
+  const normalized = trimmed.toLowerCase();
+
+  // Exact single-word answer ("leo", "bélier").
+  const exact = SIGN_ALIASES[normalized];
+  if (exact) return exact;
+
+  // Sign name inside a sentence. Match the longest alias first so "capricorne"
+  // wins over "capricorn", and require the alias to be a standalone word so
+  // "libra" never matches inside an unrelated word.
+  for (const [alias, sign] of Object.entries(SIGN_ALIASES).sort(
+    (a, b) => b[0].length - a[0].length
+  )) {
+    const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "iu");
+    if (re.test(normalized)) return sign;
+  }
+
+  return null;
 }
 
 // ─── Copy ──────────────────────────────────────────────────────────────────────

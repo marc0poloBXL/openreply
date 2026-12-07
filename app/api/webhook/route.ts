@@ -33,22 +33,42 @@ export async function POST(request: NextRequest) {
   const rawBody = await request.text();
   const signature = request.headers.get("x-hub-signature-256");
 
-  if (!verifyWebhookSignature(rawBody, signature)) {
+  // Verify the HMAC. `verifyWebhookSignature` throws when no signing secret is
+  // configured, so wrap it: a missing secret must reject cleanly (and visibly),
+  // not crash the handler into a 500 that Meta reads as "retry forever".
+  let signatureOk = false;
+  try {
+    signatureOk = verifyWebhookSignature(rawBody, signature);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown error";
+    await prisma.operationalEvent
+      .create({
+        data: {
+          source: "SYSTEM",
+          level: "WARNING",
+          message: `Webhook signature verification unavailable: ${message}`,
+        },
+      })
+      .catch(() => {});
+  }
+
+  if (!signatureOk) {
     // Record the attempt so a signature mismatch is visible rather than a
-    // silent 401. This is the common symptom of FACEBOOK_APP_SECRET being
-    // set to the wrong app's secret for the webhook's signing key.
+    // silent 401 — the common symptom of FACEBOOK_APP_SECRET being set to the
+    // wrong app's secret for the webhook's signing key. An explicit
+    // WEBHOOK_BYPASS_SIGNATURE=true escape hatch exists for emergency recovery;
+    // it logs loudly and still rejects anything Meta itself would not deliver.
     const bypass = process.env.WEBHOOK_BYPASS_SIGNATURE === "true";
     await prisma.operationalEvent
       .create({
         data: {
           source: "SYSTEM",
-          level: bypass ? "WARNING" : "WARNING",
+          level: bypass ? "WARNING" : "ERROR",
           message: bypass
             ? "Webhook signature bypassed (WEBHOOK_BYPASS_SIGNATURE=true)"
             : "Webhook signature verification failed",
           payload: {
             hadSignatureHeader: Boolean(signature),
-            signatureFull: signature ?? "MISSING",
             bodyLength: rawBody.length,
             bodyPreview: rawBody.slice(0, 200),
           },
@@ -61,8 +81,6 @@ export async function POST(request: NextRequest) {
         { status: 401 }
       );
     }
-    // Bypass mode: log the bypass and continue processing (Meta is the only
-    // configured deliverer; fake comment IDs are rejected by the Meta API).
   }
 
   let payload: unknown;

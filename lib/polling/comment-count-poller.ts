@@ -29,10 +29,16 @@ const DEFAULT_REPLY =
  * Best-effort — never throws. Logs through operationalEvent on success.
  */
 export async function pollAndReplyByCount(): Promise<void> {
-  const account = await prisma.instagramAccount.findFirst({
-    where: { instagramId: IG_ID },
-    orderBy: { connectedAt: "desc" },
-  });
+  let account: { id: string; workspaceId: string; accessToken: string | null } | null = null;
+  try {
+    account = await prisma.instagramAccount.findFirst({
+      where: { instagramId: IG_ID },
+      orderBy: { connectedAt: "desc" },
+    }) as { id: string; workspaceId: string; accessToken: string | null } | null;
+  } catch (e: any) {
+    console.log("[CountPoller] DB query failed (Supabase unreachable?):", e.message);
+    return;
+  }
 
   if (!account?.accessToken) {
     console.log("[CountPoller] No IGAA token — skipping");
@@ -49,10 +55,15 @@ export async function pollAndReplyByCount(): Promise<void> {
 
   // Pick the reply message. Prefer the first active automation's public reply
   // so the page operators have one place to edit the message.
-  const automation = await prisma.automation.findFirst({
-    where: { isActive: true, instagramAccountId: account.id },
-    select: { publicReplyMessage: true, publicReplyMessages: true },
-  });
+  let automation: { publicReplyMessage: string | null; publicReplyMessages: string[] | null } | null = null;
+  try {
+    automation = await prisma.automation.findFirst({
+      where: { isActive: true, instagramAccountId: account.id },
+      select: { publicReplyMessage: true, publicReplyMessages: true },
+    }) as { publicReplyMessage: string | null; publicReplyMessages: string[] | null } | null;
+  } catch (e: any) {
+    console.log("[CountPoller] DB query for automation failed (Supabase unreachable?):", e.message);
+  }
   const pool = automation?.publicReplyMessages?.length
     ? automation.publicReplyMessages
     : automation?.publicReplyMessage

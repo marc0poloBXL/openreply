@@ -16,8 +16,13 @@ const API_VER = process.env.META_GRAPH_API_VERSION || "v26.0";
 
 import { encryptToken, createTokenRefreshState } from "@/lib/meta/oauth";
 import { upsertStoicInstagramAccount } from "@/lib/instagram-accounts";
+import { getBaseUrl } from "@/lib/env";
 
-const BASE = process.env.BASE_URL || "https://openreply-zeta-ruby.vercel.app";
+// Use the SAME base URL the callback route uses (NEXTAUTH_URL) so the OAuth
+// authorize redirect_uri matches the token-exchange redirect_uri byte-for-byte.
+// A hardcoded fallback here produced "Error validating verification code"
+// whenever the deployment domain differed from the fallback.
+const BASE = getBaseUrl();
 const SCOPE = encodeURIComponent("instagram_business_basic,instagram_business_manage_messages,instagram_business_manage_comments,instagram_business_manage_insights");
 const CALLBACK_URI = encodeURIComponent(BASE + "/api/instagram/callback");
 

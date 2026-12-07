@@ -1,6 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { getZodiacSign } from "../lib/zodiac";
 
+// Zodiac sign boundaries based on actual astrological dates:
+// Capricorn: Dec 22 - Jan 19
+// Aquarius: Jan 20 - Feb 18
+// Pisces: Feb 19 - Mar 20
+// Aries: Mar 21 - Apr 19
+// Taurus: Apr 20 - May 20
+// Gemini: May 21 - Jun 20
+// Cancer: Jun 21 - Jul 22
+// Leo: Jul 23 - Aug 22
+// Virgo: Aug 23 - Sep 22
+// Libra: Sep 23 - Oct 22
+// Scorpio: Oct 23 - Nov 21
+// Sagittarius: Nov 22 - Dec 21
+
 const boundaries = [
   { month: 1, day: 20, previous: "Capricorn", current: "Aquarius" },
   { month: 2, day: 19, previous: "Aquarius", current: "Pisces" },
