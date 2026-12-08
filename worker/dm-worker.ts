@@ -2,6 +2,7 @@ import { createDMWorker } from "@/lib/queue/dm-worker";
 import { recordWorkerHeartbeat } from "@/lib/ops/worker-health";
 import { pollAndReplyByCount } from "@/lib/polling/comment-count-poller";
 import { pollMessageRequests } from "@/lib/polling/request-poller";
+import { pollInboxMessages } from "@/lib/polling/inbox-poller";
 import os from "node:os";
 
 const worker = createDMWorker();
@@ -16,6 +17,11 @@ const POLL_INTERVAL_MS = Number(
 // Non-follower DMs land in this folder and do not fire webhooks until accepted.
 const REQUEST_POLL_INTERVAL_MS = Number(
   process.env.REQUEST_POLL_INTERVAL_MS ?? 30_000
+);
+// Inbox poller — reads the inbox for new DMs every 30s so the lead-magnet flow
+// works even while the "messages" webhook has not been granted Advanced Access.
+const INBOX_POLL_INTERVAL_MS = Number(
+  process.env.INBOX_POLL_INTERVAL_MS ?? 30_000
 );
 
 console.log("[DM Worker] Started");
@@ -51,11 +57,21 @@ const requestPollTimer = setInterval(
   REQUEST_POLL_INTERVAL_MS
 );
 
+// Inbox poller — reads the inbox for new DMs. Starts after 8s, then runs on
+// INBOX_POLL_INTERVAL_MS. Covers the gap until the "messages" webhook has
+// Advanced Access.
+setTimeout(() => void pollInboxMessages(), 8_000);
+const inboxPollTimer = setInterval(
+  () => void pollInboxMessages(),
+  INBOX_POLL_INTERVAL_MS
+);
+
 async function shutdown(signal: string) {
   console.log(`[DM Worker] ${signal} received, closing worker`);
   clearInterval(heartbeatTimer);
   clearInterval(countPollTimer);
   clearInterval(requestPollTimer);
+  clearInterval(inboxPollTimer);
   await worker.close();
   process.exit(0);
 }
