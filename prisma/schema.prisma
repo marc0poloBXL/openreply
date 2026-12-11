@@ -485,6 +485,54 @@ model Payment {
   @@index([status])
 }
 
+/// A purchasable digital product (PDF, wallpaper, etc.) sold through the shop.
+model Product {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String?
+  priceCents  Int
+  currency    String   @default("usd")
+  /// Stripe tax code (e.g. "txcd_10202000" for digital goods). Enables Stripe Tax.
+  taxCode     String?
+  /// File stored under store/<fileKey> and served via the gated download route.
+  fileKey     String
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  orders ProductOrder[]
+
+  @@index([slug])
+}
+
+/// One purchase of a single digital product. Created at checkout (pending),
+/// then flipped to paid by the Stripe webhook, which also issues a download token.
+model ProductOrder {
+  id          String   @id @default(cuid())
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  email       String
+  status      String   @default("pending") /// pending | paid | refunded | failed
+  provider    String   @default("stripe")
+  providerId  String?  /// Stripe Checkout session id
+  amountCents Int
+  currency    String   @default("usd")
+  discountCode String?
+  /// One-time, expiring download token (set when the order is paid).
+  downloadToken      String?  @unique
+  downloadExpiresAt  DateTime?
+  /// Whether the delivery email went out (best-effort).
+  emailSent          Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([productId])
+  @@index([email])
+  @@index([status])
+  @@index([providerId])
+}
+
 /// A defined campaign (funnel) that triggers on a specific event.
 model FollowupCampaign {
   id            String   @id @default(cuid())

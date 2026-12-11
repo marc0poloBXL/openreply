@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Welcome, Little One — Newborn Keepsake Builder</title>
+<style>
+  :root { --ink:#24312d; --muted:#5d6a64; --accent:#557969; --accent-light:#b9cdbb; --paper:#fcfbf6; --line:#d9dfd5; --wash:#edf2e9; --deep:#253b36; }
+  * { box-sizing:border-box }
+  body { margin:0; background:#e9ece6; color:var(--ink); font:15px/1.5 Arial,Helvetica,sans-serif }
+  main { max-width:1000px; margin:24px auto; padding:28px 32px; background:var(--paper); box-shadow:0 5px 24px #0002 }
+  h1,h2,h3 { font-family:Georgia,"Times New Roman",serif; font-weight:400 }
+  h1 { margin:6px 0; color:var(--deep); font-size:36px }
+  h2 { margin:0 0 10px; color:var(--deep); font-size:25px }
+  p { margin:7px 0 12px }
+  .eyebrow { color:var(--accent); font-size:11px; font-weight:700; letter-spacing:.18em; text-transform:uppercase }
+  .intro,.help,.muted { color:var(--muted) }
+  .intro { max-width:720px }
+  .notice { margin:18px 0; padding:14px 16px; border-left:4px solid var(--accent); background:var(--wash) }
+  form { padding:20px; border:1px solid var(--line); background:#fffefa }
+  .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 18px }
+  .field { margin:10px 0 }
+  label { display:block; margin-bottom:4px; font-weight:700; font-size:13px }
+  input,select,textarea,button { font:inherit }
+  input,select,textarea { width:100%; padding:10px; border:1px solid #aaa494; border-radius:3px; background:white; color:var(--ink) }
+  textarea { min-height:105px; resize:vertical }
+  input:focus,select:focus,textarea:focus,button:focus-visible { outline:3px solid var(--accent-light); outline-offset:2px }
+  .help { display:block; margin-top:4px; font-size:12px }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 }
+  button { padding:10px 15px; border:0; border-radius:3px; background:var(--deep); color:white; cursor:pointer }
+  button.secondary { background:#e7ebe4; color:var(--ink) }
+  #status { min-height:1.5em; color:var(--muted); font-size:13px }
+  #keepsake-output[hidden] { display:none }
+  .page { position:relative; width:8.5in; min-height:11in; margin:18px auto; padding:.82in .85in .78in; overflow:hidden; background:var(--paper); box-shadow:0 5px 24px #0002; break-after:page; page-break-after:always }
+  .page:last-child { break-after:auto; page-break-after:auto }
+  .page::before { position:absolute; inset:.32in; border:1px solid var(--line); content:""; pointer-events:none }
+  .cover { display:flex; flex-direction:column; justify-content:center; background:radial-gradient(ellipse at 50% 45%,var(--accent),var(--deep) 74%); color:#fff; text-align:center }
+  .cover::before { border-color:var(--accent-light) }
+  .cover .eyebrow { color:#e1eadc }
+  .cover h1 { margin:20px 0; color:#f4eedc; font-size:42pt }
+  .cover .subtitle { color:#f2f2e9; font:17pt/1.55 Georgia,serif }
+  .cover .baby-name { margin:34px 0 4px; color:#fff; font:30pt Georgia,serif; overflow-wrap:anywhere }
+  .page-title { margin:0 0 18px; padding-bottom:10px; border-bottom:1px solid var(--line) }
+  .note { min-height:2.6in; margin:22px 0; padding:18px; border:1px solid var(--line); background:#fffefa; white-space:pre-wrap; overflow-wrap:anywhere }
+  .message { margin:22px 0; padding:18px; border-left:3px solid var(--accent-light); background:var(--wash); white-space:pre-wrap; overflow-wrap:anywhere }
+  .memory-prompt { margin:17px 0; padding:15px 17px; border-left:3px solid var(--accent-light); background:var(--wash) }
+  .memory-prompt h3 { margin:0 0 6px; color:var(--deep); font-size:16px }
+  .write-lines { height:.8in; margin-top:10px; background:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,var(--line) 28px,var(--line) 29px) }
+  .arrival-fact { margin:18px 0; padding:14px; border:1px solid var(--line); background:#fffefa }
+  .arrival-fact strong { color:var(--accent) }
+  .small-print { margin-top:20px; color:var(--muted); font-size:10pt }
+  footer { position:absolute; right:.85in; bottom:.46in; left:.85in; display:flex; justify-content:space-between; color:var(--muted); font-size:8pt; letter-spacing:.08em }
+  .cover footer { color:#e1eadc }
+  @page { size:Letter; margin:0 }
+  @media print {
+    body { background:white; print-color-adjust:exact; -webkit-print-color-adjust:exact }
+    main { width:auto; max-width:none; margin:0; padding:0; box-shadow:none }
+    .builder,.toolbar { display:none!important }
+    .page { margin:0; box-shadow:none }
+  }
+  @media screen and (max-width:850px) {
+    main { margin:0; padding:22px 16px }
+    .page { width:100%; min-height:11in; margin:10px 0; padding:12vw 9vw 16vw }
+    .page::before { inset:4vw }
+  }
+  @media screen and (max-width:600px) { .grid { grid-template-columns:1fr } h1 { font-size:30px } }
+</style>
+</head>
+<body>
+<main>
+  <section class="builder">
+    <p class="eyebrow">An original, printable welcome gift</p>
+    <h1>Welcome, Little One</h1>
+    <p class="intro">Create a gentle keepsake for a new arrival: a personal welcome, space for the family story, and prompts to capture small beginnings and hopes for later.</p>
+    <aside class="notice"><strong>Gender-neutral by design:</strong> No baby sex or pronouns are requested. Choose a calm, nature-inspired color palette that works with any name and any family. Names and optional details stay in this browser; this page does not submit or save them.</aside>
+    <form id="keepsake-form">
+      <div class="grid">
+        <div class="field">
+          <label for="baby-name">Baby's name</label>
+          <input id="baby-name" maxlength="60" autocomplete="off" placeholder="e.g., Alex" required>
+        </div>
+        <div class="field">
+          <label for="birth-date">Birth date (optional)</label>
+          <input id="birth-date" type="date">
+        </div>
+        <div class="field">
+          <label for="from-name">Made with love by (optional)</label>
+          <input id="from-name" maxlength="60" autocomplete="off" placeholder="Your name or family name">
+        </div>
+        <div class="field">
+          <label for="palette">Keepsake color theme</label>
+          <select id="palette">
+            <option value="sage">Sage &amp; starlight — soft greens and warm ivory</option>
+            <option value="sky">Quiet sky — misty blue and sand</option>
+            <option value="meadow">Meadow morning — muted clay and leaf</option>
+          </select>
+          <span class="help">All palettes are intentionally gender-neutral; there is no sex-based color assignment.</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="welcome-note">A note to welcome the baby</label>
+        <textarea id="welcome-note" maxlength="1200" placeholder="Write a message for the child or family. This is your own note, not generated by the builder."></textarea>
+      </div>
+      <div class="field">
+        <label for="arrival-memory">One detail about the day they arrived (optional)</label>
+        <textarea id="arrival-memory" maxlength="700" placeholder="A feeling, a family moment, the weather, or something you hope to remember. Skip anything private."></textarea>
+      </div>
+      <div class="field">
+        <label for="future-letter">A message for them to read later (optional)</label>
+        <textarea id="future-letter" maxlength="1200" placeholder="A wish, family story, or reminder for a future day."></textarea>
+      </div>
+      <div class="actions">
+        <button type="submit">Create keepsake preview</button>
+        <button type="button" id="clear-form" class="secondary">Clear details</button>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+  <section id="keepsake-toolbar" class="toolbar actions" hidden aria-label="Keepsake actions">
+    <button type="button" id="download-keepsake">Download printable keepsake</button>
+    <button type="button" id="print-keepsake" class="secondary">Print / Save as PDF</button>
+  </section>
+  <section id="keepsake-output" aria-label="Newborn keepsake preview" hidden></section>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const palettes = {
+    sage:{ accent:"#557969",accentLight:"#b9cdbb",paper:"#fcfbf6",line:"#d9dfd5",wash:"#edf2e9",deep:"#253b36" },
+    sky:{ accent:"#58778b",accentLight:"#c1d1d7",paper:"#fcfaf5",line:"#d9dedf",wash:"#edf2f4",deep:"#293e4a" },
+    meadow:{ accent:"#8a6958",accentLight:"#d6c2ab",paper:"#fcfaf5",line:"#e2dbcf",wash:"#f2eee5",deep:"#4d443a" }
+  };
+  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g,char => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[char]));
+  let keepsakeDocument = "";
+
+  function buildKeepsake({ babyName,birthDate,fromName,welcomeNote,arrivalMemory,futureLetter,palette }) {
+    const colors = palettes[palette] || palettes.sage;
+    const formattedDate = birthDate
+      ? new Intl.DateTimeFormat("en-US",{ year:"numeric",month:"long",day:"numeric",timeZone:"UTC" }).format(new Date(`${birthDate}T00:00:00Z`))
+      : "";
+    const signature = fromName ? `\n\nWith love,\n${fromName}` : "";
+    const openingNote = welcomeNote.trim()
+      ? `${welcomeNote.trim()}${signature}`
+      : `You are welcome here exactly as you are. May your days be held by care, curiosity, and the steady love of the people around you.${signature}`;
+    const laterMessage = futureLetter.trim()
+      ? futureLetter.trim()
+      : `When you read this, we hope you know that your story has always been your own to shape, one small choice and discovery at a time.`;
+    const memoriesPage = `<section class="page"><p class="eyebrow">Little beginnings</p><h2 class="page-title">Small things worth remembering</h2><p class="intro">There is no right way to keep a family story. Add a few words, a date, or a detail you want to remember.</p>${[
+      "What made us smile in those first days?",
+      "A sound, song, or little moment we want to remember",
+      "Who was there to welcome you?",
+      "Something we noticed about the world that week"
+    ].map(prompt => `<div class="memory-prompt"><h3>${prompt}</h3><div class="write-lines"></div></div>`).join("")}<footer><span>WELCOME, LITTLE ONE</span><span>SMALL BEGINNINGS</span></footer></section>`;
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Welcome, Little One — ${escapeHtml(babyName)}</title><style>
+      *{box-sizing:border-box}body{margin:0;background:#e9ece6;color:#24312d;font:11pt/1.5 Arial,Helvetica,sans-serif}
+      .page{position:relative;width:8.5in;min-height:11in;margin:18px auto;padding:.82in .85in .78in;overflow:hidden;background:${colors.paper};break-after:page;page-break-after:always}
+      .page:last-child{break-after:auto;page-break-after:auto}.page:before{position:absolute;inset:.32in;border:1px solid ${colors.line};content:"";pointer-events:none}
+      .cover{display:flex;flex-direction:column;justify-content:center;background:radial-gradient(ellipse at 50% 45%,${colors.accent},${colors.deep} 74%);color:#fff;text-align:center}
+      .cover:before{border-color:${colors.accentLight}}.eyebrow{color:${colors.accent};font-size:9pt;font-weight:bold;letter-spacing:.2em;text-transform:uppercase}
+      .cover .eyebrow{color:#e1eadc}.cover h1{margin:20px 0;color:#f4eedc;font:400 42pt/1.15 Georgia,serif}.cover .subtitle{color:#f2f2e9;font:17pt/1.55 Georgia,serif}
+      .baby-name{margin:34px 0 4px;color:#fff;font:30pt Georgia,serif;overflow-wrap:anywhere}h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:400}
+      h2{margin:0 0 10px;color:${colors.deep};font-size:25pt}.page-title{margin:0 0 18px;padding-bottom:10px;border-bottom:1px solid ${colors.line}}.intro{color:#5d6a64}
+      .note{min-height:2.6in;margin:22px 0;padding:18px;border:1px solid ${colors.line};background:#fffefa;white-space:pre-wrap;overflow-wrap:anywhere}
+      .message{margin:22px 0;padding:18px;border-left:3px solid ${colors.accentLight};background:${colors.wash};white-space:pre-wrap;overflow-wrap:anywhere}
+      .arrival-fact{margin:18px 0;padding:14px;border:1px solid ${colors.line};background:#fffefa;white-space:pre-wrap;overflow-wrap:anywhere}.arrival-fact strong{color:${colors.accent}}
+      .memory-prompt{margin:14px 0;padding:13px 15px;border-left:3px solid ${colors.accentLight};background:${colors.wash}}.memory-prompt h3{margin:0 0 6px;color:${colors.deep};font-size:15pt}
+      .write-lines{height:.72in;margin-top:9px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,${colors.line} 28px,${colors.line} 29px)}
+      .small-print{margin-top:20px;color:#5d6a64;font-size:9pt}.closing{margin-top:30px;padding:18px;background:${colors.deep};color:#fff;text-align:center;font:16pt/1.5 Georgia,serif}
+      footer{position:absolute;right:.85in;bottom:.46in;left:.85in;display:flex;justify-content:space-between;color:#5d6a64;font-size:8pt;letter-spacing:.08em}.cover footer{color:#e1eadc}
+      @page{size:Letter;margin:0}@media print{body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}.page{margin:0}}
+    </style></head><body>
+      <section class="page cover"><p class="eyebrow">A new little life, warmly welcomed</p><h1>Welcome,<br>Little One</h1><p class="subtitle">A keepsake of beginnings, good wishes, and all the love around you.</p><p class="baby-name">${escapeHtml(babyName)}</p>${formattedDate ? `<p class="subtitle">${escapeHtml(formattedDate)}</p>` : ""}<footer><span>AN ORIGINAL FAMILY KEEPSAKE</span><span>MADE WITH CARE</span></footer></section>
+      <section class="page"><p class="eyebrow">A note for you</p><h2 class="page-title">Dear ${escapeHtml(babyName)},</h2><p class="intro">These words are a welcome, not a map for who you must become.</p><div class="note">${escapeHtml(openingNote)}</div><div class="message">You do not have to hurry toward anything. There is time to grow, to wonder, to change, and to find your own way.</div><footer><span>WELCOME, LITTLE ONE</span><span>A NOTE TO KEEP</span></footer></section>
+      <section class="page"><p class="eyebrow">The beginning of your story</p><h2 class="page-title">The day you arrived</h2><p class="intro">A page for a few family memories. Share only the details you feel comfortable keeping in this keepsake.</p>${formattedDate ? `<div class="arrival-fact"><strong>Your birthday</strong><br>${escapeHtml(formattedDate)}</div>` : `<div class="arrival-fact"><strong>Your birthday</strong><br>A date to add when your family is ready</div>`}<div class="arrival-fact"><strong>A detail we want to remember</strong><br>${arrivalMemory.trim() ? escapeHtml(arrivalMemory.trim()) : "A little space for a memory, a feeling, or the story of your first day together."}</div><div class="memory-prompt"><h3>What did we hope you would always feel?</h3><div class="write-lines"></div></div><p class="small-print">There is no need to record private medical or identifying information here.</p><footer><span>WELCOME, LITTLE ONE</span><span>THE DAY YOU ARRIVED</span></footer></section>
+      <section class="page"><p class="eyebrow">A few things we hope you know</p><h2 class="page-title">As you find your way</h2><div class="message">You are loved for who you are, not for what you achieve.</div><div class="message">You can ask questions, change your mind, and learn at your own pace.</div><div class="message">Your feelings matter, and you can ask trusted people for help.</div><div class="message">You belong, and you also get to become your own person.</div><div class="closing">May you meet the world with wonder—and always know you have a place to return to.</div><footer><span>WELCOME, LITTLE ONE</span><span>WORDS TO GROW WITH</span></footer></section>
+      ${memoriesPage}
+      <section class="page"><p class="eyebrow">For a future day</p><h2 class="page-title">A letter for later</h2><p class="intro">One day, you may want to know what the people who loved you were thinking at the very beginning.</p><div class="note">${escapeHtml(laterMessage)}</div><div class="message">Keep adding to your story in your own words. The best parts are still ahead of you to discover.</div><footer><span>WELCOME, LITTLE ONE</span><span>OPEN WHENEVER YOU WISH</span></footer></section>
+    </body></html>`;
+  }
+
+  $("keepsake-form").addEventListener("submit",event => {
+    event.preventDefault();
+    if (!$("keepsake-form").reportValidity()) return;
+    keepsakeDocument = buildKeepsake({
+      babyName:$("baby-name").value.trim(),
+      birthDate:$("birth-date").value,
+      fromName:$("from-name").value.trim(),
+      welcomeNote:$("welcome-note").value,
+      arrivalMemory:$("arrival-memory").value,
+      futureLetter:$("future-letter").value,
+      palette:$("palette").value
+    });
+    const preview = new DOMParser().parseFromString(keepsakeDocument,"text/html");
+    $("keepsake-output").innerHTML = preview.body.innerHTML;
+    $("keepsake-output").hidden = false;
+    $("keepsake-toolbar").hidden = false;
+    $("status").textContent = "Six-page keepsake preview created in this browser. No details were submitted or saved.";
+    $("keepsake-output").scrollIntoView({ behavior:"smooth",block:"start" });
+  });
+
+  $("download-keepsake").addEventListener("click",() => {
+    if (!keepsakeDocument) return;
+    const blob = new Blob([keepsakeDocument],{type:"text/html;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "welcome-little-one-keepsake.html";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url),1000);
+  });
+
+  $("print-keepsake").addEventListener("click",() => {
+    if (!keepsakeDocument) return;
+    const printWindow = window.open("","_blank");
+    if (!printWindow) {
+      $("status").textContent = "Allow the print window, or download the keepsake HTML and print it from your browser.";
+      return;
+    }
+    printWindow.opener = null;
+    printWindow.document.open();
+    printWindow.document.write(keepsakeDocument);
+    printWindow.document.close();
+    printWindow.addEventListener("load",() => printWindow.print(),{once:true});
+  });
+
+  $("clear-form").addEventListener("click",() => {
+    $("keepsake-form").reset();
+    $("keepsake-output").replaceChildren();
+    $("keepsake-output").hidden = true;
+    $("keepsake-toolbar").hidden = true;
+    $("status").textContent = "Details cleared from the page.";
+    keepsakeDocument = "";
+  });
+})();
+</script>
+</body>
+</html>

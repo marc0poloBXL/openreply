@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>A Year of Your Own — Birthday Gift Builder</title>
+<style>
+  :root { --ink:#18202b; --muted:#59616b; --gold:#a77c17; --gold-light:#d4af37; --paper:#fbfaf7; --line:#d8d2c5; --navy:#1a1a2e; --pale:#f1eee6; }
+  * { box-sizing:border-box }
+  body { margin:0; background:#e7e5df; color:var(--ink); font:15px/1.5 Arial,Helvetica,sans-serif }
+  main { max-width:1000px; margin:24px auto; padding:28px 32px; background:var(--paper); box-shadow:0 5px 24px #0002 }
+  h1,h2,h3 { font-family:Georgia,"Times New Roman",serif; font-weight:400 }
+  h1 { margin:6px 0; color:var(--navy); font-size:36px }
+  h2 { margin:0 0 10px; color:var(--navy); font-size:25px }
+  p { margin:7px 0 12px }
+  .eyebrow { color:var(--gold); font-size:11px; font-weight:700; letter-spacing:.18em; text-transform:uppercase }
+  .intro,.help,.muted { color:var(--muted) }
+  .intro { max-width:720px }
+  .notice { margin:18px 0; padding:14px 16px; border-left:4px solid var(--gold); background:var(--pale) }
+  form { padding:20px; border:1px solid var(--line); background:#fffefa }
+  .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 18px }
+  .field { margin:10px 0 }
+  label { display:block; margin-bottom:4px; font-weight:700; font-size:13px }
+  input,select,textarea,button { font:inherit }
+  input,select,textarea { width:100%; padding:10px; border:1px solid #aaa494; border-radius:3px; background:white; color:var(--ink) }
+  textarea { min-height:105px; resize:vertical }
+  input:focus,select:focus,textarea:focus,button:focus-visible { outline:3px solid #c9a96e; outline-offset:2px }
+  .help { display:block; margin-top:4px; font-size:12px }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 }
+  button { padding:10px 15px; border:0; border-radius:3px; background:var(--navy); color:white; cursor:pointer }
+  button.secondary { background:#e9e5dc; color:var(--ink) }
+  #status { min-height:1.5em; color:var(--muted); font-size:13px }
+  #gift-output[hidden] { display:none }
+  .page { position:relative; width:8.5in; min-height:11in; margin:18px auto; padding:.72in .78in .7in; overflow:hidden; background:var(--paper); box-shadow:0 5px 24px #0002; break-after:page; page-break-after:always }
+  .page:last-child { break-after:auto; page-break-after:auto }
+  .page::before { position:absolute; inset:.3in; border:1px solid #d9cda9; content:""; pointer-events:none }
+  .cover { display:flex; flex-direction:column; justify-content:center; background:radial-gradient(ellipse at 50% 43%,#25233b,#1a1a2e 52%,#0a0a0a); color:#f5f5f5; text-align:center }
+  .cover::before { border-color:#9e7c29 }
+  .cover h1 { margin:14px 0; color:var(--gold-light); font-size:39pt }
+  .cover .eyebrow { color:var(--gold-light) }
+  .cover .subtitle { color:#e8e4d9; font:16pt/1.5 Georgia,serif }
+  .inside-heading { margin:0 0 17px; padding-bottom:9px; border-bottom:1px solid var(--line) }
+  .personal-note { min-height:2.8in; padding:17px; background:#fffefa; border:1px solid var(--line); white-space:pre-wrap }
+  .prompt { margin:17px 0; padding:15px 17px; border-left:3px solid var(--gold-light); background:var(--pale) }
+  .prompt h3 { margin:0 0 6px; color:var(--navy); font-size:17px }
+  .write-lines { height:1.05in; margin-top:10px; background:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,#d8d2c5 28px,#d8d2c5 29px) }
+  .year-page .prompt { margin:10px 0; padding:13px 15px }
+  .year-page .write-lines { height:.48in; margin-top:8px }
+  .week { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px }
+  .day { min-height:1.75in; padding:13px; border:1px solid var(--line); background:#fffefa; break-inside:avoid }
+  .day h3 { margin:0 0 5px; color:var(--gold); font-size:14px }
+  .day p { margin:0; font-size:12px }
+  .day .write-lines { height:.78in; margin-top:9px }
+  .closing { margin-top:22px; padding:16px; background:var(--navy); color:white; text-align:center; font:16px/1.5 Georgia,serif }
+  .offer-card { display:flex; flex-direction:column; justify-content:center; border:8px double #d9cda9; outline:1px solid #d9cda9; outline-offset:-18px; padding:1in; text-align:center }
+  .offer-card h2 { margin:12px 0; color:var(--navy); font-size:31pt }
+  .offer-value { margin:12px 0; color:var(--gold); font:44pt Georgia,"Times New Roman",serif }
+  .offer-code { margin:18px auto; padding:12px 16px; border:1px dashed var(--gold); background:#fffefa; font:700 17pt/1.4 "Courier New",monospace; overflow-wrap:anywhere }
+  .offer-link { margin:8px 0; overflow-wrap:anywhere }
+  .offer-terms { margin-top:22px; color:var(--muted); font-size:9pt }
+  .placeholder-warning { margin-top:14px; color:#9a2e24; font-size:9pt; font-weight:700 }
+  .week { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:15px }
+  .day { min-height:1.65in; padding:13px; border:1px solid var(--line); background:#fffefa; break-inside:avoid }
+  .day h3 { margin:0 0 4px; color:var(--gold); font-size:14px }
+  .day p { margin:0; font-size:12px }
+  .day .write-lines { height:.68in; margin-top:8px }
+  .closing { margin-top:22px; padding:16px; background:var(--navy); color:white; text-align:center; font:16px/1.5 Georgia,serif }
+  .disclaimer { margin-top:17px; padding-top:10px; border-top:1px solid var(--line); color:var(--muted); font-size:10px }
+  footer { position:absolute; right:.8in; bottom:.42in; left:.8in; display:flex; justify-content:space-between; color:#7b7b78; font-size:8pt; letter-spacing:.08em }
+  .cover footer { color:#bcb6a8 }
+  @page { size:Letter; margin:0 }
+  @media print {
+    body { background:white; print-color-adjust:exact; -webkit-print-color-adjust:exact }
+    main { width:auto; max-width:none; margin:0; padding:0; box-shadow:none }
+    .builder,.toolbar { display:none!important }
+    .page { margin:0; box-shadow:none }
+  }
+  @media screen and (max-width:850px) {
+    main { margin:0; padding:22px 16px }
+    .page { width:100%; min-height:11in; margin:10px 0; padding:12vw 9vw 16vw }
+    .page::before { inset:4vw }
+  }
+  @media screen and (max-width:600px) { .grid,.week { grid-template-columns:1fr } h1 { font-size:30px } }
+</style>
+</head>
+<body>
+<main>
+  <section class="builder">
+    <p class="eyebrow">Original, printable birthday gift</p>
+    <h1>A Year of Your Own</h1>
+    <p class="intro">Make a thoughtful birthday keepsake with a personal note, a gentle year-ahead reflection, and seven short journaling prompts. It celebrates the recipient without predicting what their year will bring.</p>
+    <aside class="notice"><strong>Local-only builder:</strong> The information you enter stays in this browser. Nothing is submitted or saved by this page. No account, external service, paid API, or checkout is connected. Use a personal note you have permission to share.</aside>
+    <form id="gift-form">
+      <div class="grid">
+        <div class="field">
+          <label for="recipient">Recipient's name</label>
+          <input id="recipient" maxlength="60" autocomplete="off" placeholder="e.g., Alex" required>
+        </div>
+        <div class="field">
+          <label for="sender">From</label>
+          <input id="sender" maxlength="60" autocomplete="off" placeholder="Your name">
+        </div>
+        <div class="field">
+          <label for="quality">A quality to practice this year</label>
+          <select id="quality">
+            <option value="steadiness">Steadiness</option>
+            <option value="courage">Courage</option>
+            <option value="curiosity">Curiosity</option>
+            <option value="kindness">Kindness</option>
+            <option value="patience">Patience</option>
+            <option value="clarity">Clarity</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="birthday">Birthday year (optional)</label>
+          <input id="birthday" type="number" min="1900" max="2100" step="1" placeholder="e.g., 2026">
+        </div>
+      </div>
+      <div class="field">
+        <label for="message">Your personal birthday note</label>
+        <textarea id="message" maxlength="1200" placeholder="Write a warm, personal message. This is your own note, not generated by the builder."></textarea>
+        <span class="help">Keep it personal and kind. Avoid private details you would not want included in a printed gift.</span>
+      </div>
+      <h2>Birthday thank-you offer card</h2>
+      <p class="help">Suggested offer: $5 off an eligible first purchase of $19 or more. These fields only print the offer details; they do not create or activate a coupon. Configure a unique, single-use code, expiry, eligibility, and checkout first.</p>
+      <div class="grid">
+        <div class="field">
+          <label for="coupon-code">Coupon code</label>
+          <input id="coupon-code" maxlength="40" value="REPLACE-WITH-REAL-CODE" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="offer-expiry">Valid through</label>
+          <input id="offer-expiry" type="date">
+        </div>
+        <div class="field">
+          <label for="store-url">Store URL (optional)</label>
+          <input id="store-url" type="url" maxlength="300" placeholder="https://example.com/store">
+          <span class="help">Only an HTTPS URL can be added to the printed card.</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="submit">Create gift preview</button>
+        <button class="secondary" id="clear-form" type="button">Clear details</button>
+      </div>
+      <p id="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <div class="toolbar actions" id="gift-toolbar" hidden>
+    <button id="download-gift" type="button">Download printable gift</button>
+    <button class="secondary" id="print-gift" type="button">Print / Save as PDF</button>
+  </div>
+  <section id="gift-output" hidden aria-label="Birthday gift preview"></section>
+</main>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const themes = {
+    steadiness:{
+      line:"A steady year is not one without change; it is one in which you can return to what matters.",
+      question:"What helps you return to yourself when the week gets noisy?",
+      practice:"Choose one small anchor for the week: a pause, a walk, a page of writing, or a conversation you want to give your full attention.",
+      prompts:["What is worth keeping simple?","Where could a small pause change my response?","What can I make dependable without making it rigid?","What am I carrying that can be set down?","Which ordinary moment deserves my attention?","What does enough look like today?","What do I want to remember from this week?"]
+    },
+    courage:{
+      line:"Courage can be quiet: a clear word, an honest beginning, or one next step taken while the outcome is still unknown.",
+      question:"Where would a small, thoughtful act of courage serve what matters to you?",
+      practice:"Name one meaningful step. Make it small enough to begin this week, and focus on the effort you can choose.",
+      prompts:["What am I ready to begin imperfectly?","Which honest conversation would help?","What fear deserves listening, not obeying?","What is the smallest brave next step?","Where can I ask for support?","What did I do despite uncertainty?","What kind of courage do I want to practice next?"]
+    },
+    curiosity:{
+      line:"Curiosity makes room for a new question before rushing to a familiar answer.",
+      question:"What might you learn if you approached one familiar part of life with fresh attention?",
+      practice:"Ask one open question this week and listen to the answer without preparing your reply.",
+      prompts:["What am I assuming without checking?","What would I like to understand better?","When did I change my mind for good reason?","What can I learn from a different point of view?","Which routine could use a new question?","What surprised me this week?","What would I like to explore next?"]
+    },
+    kindness:{
+      line:"Kindness includes warmth toward others and a fair, humane way of speaking to yourself.",
+      question:"How can you offer care while respecting both your needs and another person's choices?",
+      practice:"Choose one kind action this week that is specific, freely given, and sustainable.",
+      prompts:["Where could I listen more carefully?","What would a kind boundary sound like?","How can I make room for another view?","What do I need to forgive myself for learning slowly?","Who could use a small note of appreciation?","Where did I treat myself fairly?","What kind action can I carry forward?"]
+    },
+    patience:{
+      line:"Patience is active attention: giving a process room to unfold while choosing your next useful step.",
+      question:"What deserves time, and what is still yours to do today?",
+      practice:"When impatience rises, name what you can influence now and take only that next step.",
+      prompts:["What am I expecting to happen too quickly?","Which part of this is within my influence?","Where could I trade urgency for care?","What small progress can I recognize?","What needs a clear boundary rather than more waiting?","How did I respond when plans changed?","What process deserves my patience next?"]
+    },
+    clarity:{
+      line:"Clarity often begins by separating what happened, what you imagine, and what you can choose now.",
+      question:"What becomes clearer when you focus on the next choice rather than the whole outcome?",
+      practice:"Write down one concern, then sort it into what is known, what is uncertain, and one action you can take.",
+      prompts:["What do I know for sure?","What am I adding as an assumption?","Which choice reflects what I value?","What can wait until I have more information?","What would I advise a friend to focus on?","Which decision became simpler this week?","What do I want to make clear next?"]
+    }
+  };
+  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g,char => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[char]));
+  let giftDocument = "";
+
+  function buildGift({ recipient, sender, birthday, message, quality, couponCode, offerExpiry, storeUrl }) {
+    const theme = themes[quality];
+    const greeting = birthday ? `A birthday gift · ${birthday}` : "A birthday gift";
+    const signed = sender ? `With love,\n${sender}` : "With warm wishes";
+    const personalWords = message.trim();
+    const personalizedMessage = personalWords
+      ? `${personalWords}${sender ? `\n\n${signed}` : ""}`
+      : `I hope this new year of life brings you moments of meaning, room to grow, and time for the people and things you love.\n\n${signed}`;
+    const hasRealCoupon = /^[A-Za-z0-9][A-Za-z0-9_-]{2,39}$/.test(couponCode) && !/replace|placeholder|demo/i.test(couponCode);
+    const formattedExpiry = offerExpiry
+      ? new Intl.DateTimeFormat("en-US",{ year:"numeric",month:"long",day:"numeric",timeZone:"UTC" }).format(new Date(`${offerExpiry}T00:00:00Z`))
+      : "";
+    const encodedStoreUrl = storeUrl ? escapeHtml(storeUrl) : "";
+    const offerCard = `<section class="page offer-card"><p class="eyebrow">A birthday thank-you</p><h2>A little something for your next chapter</h2><p>Enjoy</p><p class="offer-value">$5 OFF</p><p>your first eligible purchase of $19 or more</p><p class="muted">Use this birthday code at checkout:</p><div class="offer-code">${escapeHtml(couponCode || "REPLACE-WITH-REAL-CODE")}</div>${formattedExpiry ? `<p><strong>Valid through ${escapeHtml(formattedExpiry)}</strong></p>` : `<p class="placeholder-warning">ADD AN EXPIRY DATE BEFORE SHARING</p>`}${encodedStoreUrl ? `<p class="offer-link"><a href="${encodedStoreUrl}" target="_blank" rel="noopener noreferrer">${encodedStoreUrl}</a></p>` : `<p class="placeholder-warning">ADD YOUR HTTPS STORE LINK BEFORE SHARING</p>`}<p class="offer-terms">One use per unique code, if configured that way at checkout. Eligible products only; $19 minimum merchandise subtotal before tax and shipping. Not redeemable for cash and cannot be combined with another offer. Add final eligibility, expiry, and redemption terms before sharing.</p>${hasRealCoupon && formattedExpiry && storeUrl ? "" : `<p class="placeholder-warning">DEMO CARD — REPLACE ALL PLACEHOLDERS AND TEST THE CODE BEFORE SHARING</p>`}<footer><span>STOIC WISDOM × ZODIAC SIGNS</span><span>A BIRTHDAY THANK-YOU</span></footer></section>`;
+    const dayPages = [
+      { title:"Four small pauses", prompts:theme.prompts.slice(0,4), start:0 },
+      { title:"Three more pauses", prompts:theme.prompts.slice(4), start:4 }
+    ].map(({ title,prompts,start },pageIndex) => `<section class="page day-page"><p class="eyebrow">Seven small pauses · ${pageIndex + 1} of 2</p><h2>${title}</h2><p class="intro">One prompt a day, in any order. A few honest lines are enough.</p><div class="week">${prompts.map((prompt,index) => `<article class="day"><h3>Day ${start + index + 1}</h3><p>${escapeHtml(prompt)}</p><div class="write-lines"></div></article>`).join("")}</div>${pageIndex === 1 ? `<div class="closing">You do not have to become someone else to begin again.</div><p class="disclaimer">Original reflection material. Symbolic and educational only—not prediction or medical, mental-health, financial, legal, or other professional advice.</p>` : ""}<footer><span>STOIC WISDOM × ZODIAC SIGNS</span><span>${pageIndex === 0 ? "A WEEK OF REFLECTION" : "RETURN WHEN YOU WISH"}</span></footer></section>`).join("");
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>A Year of Your Own — ${escapeHtml(recipient)}</title><style>
+      *{box-sizing:border-box}body{margin:0;background:#e7e5df;color:#18202b;font:11pt/1.5 Arial,Helvetica,sans-serif}
+      .page{position:relative;width:8.5in;min-height:11in;margin:18px auto;padding:.72in .78in .7in;overflow:hidden;background:#fbfaf7;box-shadow:0 5px 24px #0002;break-after:page;page-break-after:always}
+      .page:last-child{break-after:auto;page-break-after:auto}.page:before{position:absolute;inset:.3in;border:1px solid #d9cda9;content:"";pointer-events:none}
+      .cover{display:flex;flex-direction:column;justify-content:center;background:radial-gradient(ellipse at 50% 43%,#25233b,#1a1a2e 52%,#0a0a0a);color:#f5f5f5;text-align:center}
+      .cover:before{border-color:#9e7c29}.eyebrow{color:#a77c17;font-size:9pt;font-weight:bold;letter-spacing:.2em;text-transform:uppercase}
+      .cover .eyebrow{color:#d4af37}.cover h1{margin:16px 0;color:#d4af37;font:400 38pt/1.15 Georgia,serif}.cover .subtitle{color:#e8e4d9;font:16pt/1.5 Georgia,serif}
+      h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:400}h2{margin:0 0 16px;color:#1a1a2e;font-size:24pt}.intro{color:#59616b}
+      .note{min-height:3in;margin:25px 0;padding:20px;border:1px solid #d8d2c5;background:#fffefa;white-space:pre-wrap}
+      .prompt{margin:20px 0;padding:17px;border-left:3px solid #d4af37;background:#f1eee6}.prompt h3{margin:0 0 6px;color:#1a1a2e;font-size:17pt}
+      .write-lines{height:1.15in;margin-top:12px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,#d8d2c5 28px,#d8d2c5 29px)}
+      .year-page .prompt{margin:10px 0;padding:13px 15px}.year-page .write-lines{height:.48in;margin-top:8px}.week{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.day{min-height:1.75in;padding:13px;border:1px solid #d8d2c5;background:#fffefa;break-inside:avoid}.day h3{margin:0 0 5px;color:#a77c17;font-size:14pt}.day p{margin:0;font-size:10pt}.day .write-lines{height:.78in;margin-top:9px}
+      .closing{margin-top:24px;padding:16px;background:#1a1a2e;color:white;text-align:center;font:16pt/1.5 Georgia,serif}
+      .disclaimer{margin-top:17px;padding-top:10px;border-top:1px solid #d8d2c5;color:#59616b;font-size:9pt}
+      .offer-card{display:flex;flex-direction:column;justify-content:center;border:8px double #d9cda9;outline:1px solid #d9cda9;outline-offset:-18px;padding:1in;text-align:center}
+      .offer-card h2{margin:12px 0;color:#1a1a2e;font-size:31pt}.offer-value{margin:12px 0;color:#a77c17;font:44pt Georgia,"Times New Roman",serif}
+      .offer-code{margin:18px auto;padding:12px 16px;border:1px dashed #a77c17;background:#fffefa;font:700 17pt/1.4 "Courier New",monospace;overflow-wrap:anywhere}
+      .offer-link{margin:8px 0;overflow-wrap:anywhere}.offer-terms{margin-top:22px;color:#59616b;font-size:9pt}.placeholder-warning{margin-top:14px;color:#9a2e24;font-size:9pt;font-weight:bold}
+      footer{position:absolute;right:.8in;bottom:.42in;left:.8in;display:flex;justify-content:space-between;color:#7b7b78;font-size:8pt;letter-spacing:.08em}.cover footer{color:#bcb6a8}
+      @page{size:Letter;margin:0}@media print{body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}.page{margin:0;box-shadow:none}}
+      @media screen and (max-width:850px){.page{width:100%;min-height:11in;margin:8px 0;padding:12vw 9vw 16vw}.page:before{inset:4vw}.week{grid-template-columns:1fr}}
+    </style></head><body>
+      <section class="page cover"><p class="eyebrow">${escapeHtml(greeting)}</p><h1>A Year of Your Own</h1><p class="subtitle">A small collection of good wishes, open questions, and space to reflect.</p><p class="subtitle" style="margin-top:36px">Made for ${escapeHtml(recipient)}</p><footer><span>AN ORIGINAL BIRTHDAY KEEPSAKE</span><span>REFLECTION, NOT PREDICTION</span></footer></section>
+      <section class="page"><p class="eyebrow">A note for you</p><h2>Happy birthday, ${escapeHtml(recipient)}.</h2><p class="intro">A few words from someone who is glad you are here.</p><div class="note">${escapeHtml(personalizedMessage)}</div><div class="prompt"><h3>A wish for your year</h3><p>${escapeHtml(theme.line)}</p></div><p class="disclaimer">This gift offers reflection prompts and good wishes. It does not predict events or define who you are.</p><footer><span>STOIC WISDOM × ZODIAC SIGNS</span><span>YOUR BIRTHDAY NOTE</span></footer></section>
+      <section class="page year-page"><p class="eyebrow">A moment to pause</p><h2>Your year, in your own words</h2><p class="intro">There is no required way to begin a year. Use these questions as invitations; skip anything that does not fit.</p><div class="prompt"><h3>Look back with kindness</h3><p>What is one moment from the past year that you want to remember—not because it was perfect, but because it mattered?</p><div class="write-lines"></div></div><div class="prompt"><h3>Choose a quality</h3><p>${escapeHtml(theme.question)}</p><div class="write-lines"></div></div><div class="prompt"><h3>Make room for one next step</h3><p>${escapeHtml(theme.practice)}</p><div class="write-lines"></div></div><footer><span>STOIC WISDOM × ZODIAC SIGNS</span><span>A YEAR OF YOUR OWN</span></footer></section>
+      ${dayPages}
+      ${offerCard}
+    </body></html>`;
+  }
+
+  $("gift-form").addEventListener("submit",event => {
+    event.preventDefault();
+    if (!$("gift-form").reportValidity()) return;
+    const recipient = $("recipient").value.trim();
+    const birthdayValue = $("birthday").value.trim();
+    const couponCode = $("coupon-code").value.trim();
+    if (!/^[A-Za-z0-9][A-Za-z0-9_-]{2,39}$/.test(couponCode)) {
+      $("status").textContent = "Enter a coupon code with 3–40 letters, numbers, hyphens, or underscores.";
+      $("coupon-code").focus();
+      return;
+    }
+    const storeUrl = $("store-url").value.trim();
+    if (storeUrl) {
+      try {
+        const parsedUrl = new URL(storeUrl);
+        if (parsedUrl.protocol !== "https:" || parsedUrl.username || parsedUrl.password) {
+          throw new Error("Use a public HTTPS store URL without embedded credentials.");
+        }
+      } catch (error) {
+        $("status").textContent = error instanceof TypeError ? "Enter a valid HTTPS store URL." : error.message;
+        $("store-url").focus();
+        return;
+      }
+    }
+    giftDocument = buildGift({
+      recipient,
+      sender:$("sender").value.trim(),
+      birthday:birthdayValue ? birthdayValue : "",
+      message:$("message").value,
+      quality:$("quality").value,
+      couponCode,
+      offerExpiry:$("offer-expiry").value,
+      storeUrl
+    });
+    const preview = new DOMParser().parseFromString(giftDocument,"text/html");
+    $("gift-output").innerHTML = preview.body.innerHTML;
+    $("gift-output").hidden = false;
+    $("gift-toolbar").hidden = false;
+    $("status").textContent = "Gift preview created in this browser. No details were submitted or saved. The discount code is not activated; replace and test the placeholders before sharing.";
+    $("gift-output").scrollIntoView({ behavior:"smooth", block:"start" });
+  });
+
+  $("download-gift").addEventListener("click",() => {
+    if (!giftDocument) return;
+    const blob = new Blob([giftDocument],{type:"text/html;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "a-year-of-your-own-birthday-gift.html";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url),1000);
+  });
+
+  $("print-gift").addEventListener("click",() => {
+    if (!giftDocument) return;
+    const printWindow = window.open("","_blank");
+    if (!printWindow) {
+      $("status").textContent = "Allow the print window, or download the gift HTML and print it from your browser.";
+      return;
+    }
+    printWindow.opener = null;
+    printWindow.document.open();
+    printWindow.document.write(giftDocument);
+    printWindow.document.close();
+    printWindow.addEventListener("load",() => printWindow.print(),{once:true});
+  });
+
+  $("clear-form").addEventListener("click",() => {
+    $("gift-form").reset();
+    $("gift-output").replaceChildren();
+    $("gift-output").hidden = true;
+    $("gift-toolbar").hidden = true;
+    $("status").textContent = "Details cleared from the page.";
+    giftDocument = "";
+  });
+})();
+</script>
+</body>
+</html>
