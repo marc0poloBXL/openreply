@@ -20,7 +20,7 @@ import {
 } from "@/lib/leadmagnet/reading";
 
 const BASE_URL =
-  process.env.NEXT_PUBLIC_BASE_URL || "https://openreply-zeta-ruby.vercel.app";
+  process.env.NEXT_PUBLIC_BASE_URL || "https://stoiczodiac.com";
 
 /**
  * Generate the paid full-chart reading. Symbolic + reflective, never a promise.

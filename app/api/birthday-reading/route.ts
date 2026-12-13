@@ -23,7 +23,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://openreply-zeta-ruby.vercel.app";
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://stoiczodiac.com";
 
 export async function POST(request: NextRequest) {
   try {

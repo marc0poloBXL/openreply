@@ -1144,7 +1144,7 @@ async function processLeadMagnetAnswer(params: {
         // Paid hook — send as a tappable link button; fall back to plain text.
         const checkoutUrl = `${
           process.env.NEXT_PUBLIC_BASE_URL ||
-          "https://openreply-zeta-ruby.vercel.app"
+          "https://stoiczodiac.com"
         }/birthday-reading/checkout?sign=${encodeURIComponent(flow.zodiacSign ?? "")}&flow=${flow.id}`;
         try {
           await sendDirectMessageWithLinkButton(
@@ -1157,7 +1157,7 @@ async function processLeadMagnetAnswer(params: {
         } catch {
           await send(
             `✨ Great choice — here's your private link to unlock the full chart:\n\n` +
-              `${process.env.NEXT_PUBLIC_BASE_URL || "https://openreply-zeta-ruby.vercel.app"}/birthday-reading/checkout?sign=${encodeURIComponent(flow.zodiacSign ?? "")}&flow=${flow.id}\n\n` +
+              `${process.env.NEXT_PUBLIC_BASE_URL || "https://stoiczodiac.com"}/birthday-reading/checkout?sign=${encodeURIComponent(flow.zodiacSign ?? "")}&flow=${flow.id}\n\n` +
               `A one-time ${"$27"} — yours to keep forever. 💛`
           );
         }

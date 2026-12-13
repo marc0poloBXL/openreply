@@ -10,7 +10,7 @@
 import { prisma } from "@/lib/db/client";
 import { sendEmail } from "@/lib/email/send";
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://openreply-zeta-ruby.vercel.app";
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://stoiczodiac.com";
 
 /** Max followups handled per invocation. */
 const BATCH_SIZE = 50;

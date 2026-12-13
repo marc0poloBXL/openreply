@@ -14,7 +14,7 @@ import { prisma } from "@/lib/db/client";
 export const dynamic = "force-dynamic";
 
 const BASE_URL =
-  process.env.NEXT_PUBLIC_BASE_URL || "https://openreply-zeta-ruby.vercel.app";
+  process.env.NEXT_PUBLIC_BASE_URL || "https://stoiczodiac.com";
 
 export async function POST(request: NextRequest) {
   try {

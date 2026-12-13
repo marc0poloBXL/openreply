@@ -19,7 +19,7 @@ const API_VER = process.env.META_GRAPH_API_VERSION || "v26.0";
 // all POST operations: /{pageId}/instagram_accounts, /{BM_ID}/owned_instagram_accounts,
 // /{IG_ID}/assigned_pages, and Conversations API.
 const LINK_API_VER = "v18.0";
-const BASE = process.env.NEXT_PUBLIC_BASE_URL || "https://openreply-zeta-ruby.vercel.app";
+const BASE = process.env.NEXT_PUBLIC_BASE_URL || "https://stoiczodiac.com";
 const IG_ID = "17841438935909153";
 const PAGE_ID = "1229304876940609";
 const PAGE_ID_OLD = "61594011424463";

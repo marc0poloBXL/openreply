@@ -21,7 +21,7 @@ import {
 export const dynamic = "force-dynamic";
 
 const BASE_URL =
-  process.env.NEXT_PUBLIC_BASE_URL || "https://openreply-zeta-ruby.vercel.app";
+  process.env.NEXT_PUBLIC_BASE_URL || "https://stoiczodiac.com";
 
 const PRICE_CENTS = 2700; // $27.00
 const PRICE_LABEL = "Full Stoic Birth Chart";

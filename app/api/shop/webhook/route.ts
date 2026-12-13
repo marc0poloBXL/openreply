@@ -17,7 +17,7 @@ import { sendEmail } from "@/lib/email/send";
 export const dynamic = "force-dynamic";
 
 const BASE_URL =
-  process.env.NEXT_PUBLIC_BASE_URL || "https://openreply-zeta-ruby.vercel.app";
+  process.env.NEXT_PUBLIC_BASE_URL || "https://stoiczodiac.com";
 
 const TOKEN_TTL_HOURS = 24 * 7; // download link valid for 7 days
 

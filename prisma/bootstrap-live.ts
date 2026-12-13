@@ -34,7 +34,7 @@ const LEADS_WORKSPACE_NAME = "Leads";
 const IG_INSTAGRAM_ID = "17841438935909153";
 const IG_USERNAME = "stoiczodiac";
 const IG_NAME = "Stoic Zodiac";
-const QUIZ_URL = "https://openreply-zeta-ruby.vercel.app/quiz";
+const QUIZ_URL = "https://stoiczodiac.com/quiz";
 
 async function main() {
   console.log("→ Bootstrapping live database…");

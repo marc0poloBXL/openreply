@@ -21,7 +21,7 @@ import {
 
 const BASE_URL =
   process.env.NEXT_PUBLIC_BASE_URL ||
-  "https://openreply-zeta-ruby.vercel.app";
+  "https://stoiczodiac.com";
 
 export interface DeliverReportResult {
   readingId: string;
