@@ -48,10 +48,11 @@
 - ❌ **graph.facebook.com with page token returns error 33** — "does not exist, cannot be loaded." The IG is linked in the UI but NOT at the API level (no `instagram_business_account` field on the page). The page token cannot access IG resources.
 - ❌ **graph.facebook.com with IGAA token** — "Cannot parse access token" (IGAA tokens don't work on FB graph)
 - ✅ **Webhook push path IS the primary path for comment delivery** — app-level subscription delivers events; individual IG subscription should now deliver comment events.
-- ⚠️ **Polling fallback (comment-reconciler.ts) won't work** — uses page token for graph.facebook.com which returns error 33. Falls back to IGAA for graph.instagram.com which returns 0 comments.
+- ⚠️ **Per-comment polling is impossible** — neither API path can read other users' comment text: page token → graph.facebook.com returns error 33; IGAA → graph.instagram.com returns 0 comments.
+- ⚠️ **Active fallback is count-based** — the worker starts `pollAndReplyByCount` from `lib/polling/comment-count-poller.ts`. It reads `comments_count` and posts **one generic public reply per media item, at most once per post**, using Redis to suppress repeats. It never reads comment text, so it cannot match a keyword and cannot reply to each commenter. `lib/polling/comment-reconciler.ts` no longer exists — do not reference it.
 
-### Key Insight
-The webhook push path is the ONLY working path for comment delivery. The polling reconciler at `lib/polling/comment-reconciler.ts` is a safety net that currently cannot read comments via either API. If webhooks miss a comment, it won't be caught by polling.
+### Key Insight (updated 2026-12-20)
+The webhook push path is the ONLY path that can read a comment's text. The count poller is a best-effort safety net, **not** per-comment reconciliation: a post with several comments gets at most one generic poller reply, and a missed webhook is not repaired. Keyword-triggered comment→DM therefore depends entirely on webhook delivery.
 
 ### Token Types
 - **IGAA token** (prefix: IGAA...): Instagram Business Login token. Works with `graph.instagram.com`. Used for: DMs, conversations, media listing, subscribed_apps.
