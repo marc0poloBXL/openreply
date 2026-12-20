@@ -8,6 +8,10 @@ import {
   parseReadEvents,
   verifyWebhookSignature,
 } from "@/lib/meta/webhook";
+import {
+  isMetaShapedWebhookPayload,
+  isWebhookSignatureBypassEnabled,
+} from "@/lib/meta/webhook-bypass";
 import { MESSAGE_JOB_NAME, POSTBACK_JOB_NAME } from "@/lib/queue/client";
 import { Prisma } from "@/app/generated/prisma/client";
 
@@ -52,13 +56,14 @@ export async function POST(request: NextRequest) {
       .catch(() => {});
   }
 
+  const bypass = isWebhookSignatureBypassEnabled();
+
   if (!signatureOk) {
     // Record the attempt so a signature mismatch is visible rather than a
     // silent 401 — the common symptom of FACEBOOK_APP_SECRET being set to the
     // wrong app's secret for the webhook's signing key. An explicit
     // WEBHOOK_BYPASS_SIGNATURE=true escape hatch exists for emergency recovery;
     // it logs loudly and still rejects anything Meta itself would not deliver.
-    const bypass = process.env.WEBHOOK_BYPASS_SIGNATURE === "true";
     await prisma.operationalEvent
       .create({
         data: {
@@ -89,6 +94,30 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json(
       { success: false, error: "Invalid JSON" },
+      { status: 400 }
+    );
+  }
+
+  // Defence in depth for the bypass path. An unsigned request is only ever
+  // tolerated while the escape hatch is on, and even then it has to look like a
+  // delivery Meta could actually send: a known `object` plus an `entry` array.
+  // Without this, any JSON body on the public internet reaches the DM queue and
+  // can trigger outbound messages built from campaign templates.
+  if (!signatureOk && !isMetaShapedWebhookPayload(payload)) {
+    await prisma.operationalEvent
+      .create({
+        data: {
+          source: "SYSTEM",
+          level: "ERROR",
+          message:
+            "Rejected unsigned webhook with non-Meta payload while signature bypass is enabled",
+          payload: { bodyPreview: rawBody.slice(0, 200) },
+        },
+      })
+      .catch(() => {});
+
+    return NextResponse.json(
+      { success: false, error: "Invalid payload" },
       { status: 400 }
     );
   }

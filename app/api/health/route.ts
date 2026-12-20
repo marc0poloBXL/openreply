@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/client";
 import { getDMQueue, getRedisConnection } from "@/lib/queue/client";
 import { getWorkerHealth } from "@/lib/ops/worker-health";
+import {
+  hasWebhookSigningSecret,
+  isWebhookSignatureBypassEnabled,
+} from "@/lib/meta/webhook-bypass";
 
 export const runtime = "nodejs";
 // Health must reflect live state (worker heartbeat, queue depth), never a
@@ -78,6 +82,15 @@ export async function GET() {
   return NextResponse.json(
     {
       status: healthy ? "ok" : "degraded",
+      // Security posture is reported but deliberately does NOT feed the
+      // `status`/HTTP code above: a running signature bypass is a real problem
+      // worth alerting on, but folding it into 503 would page on-call as an
+      // availability outage and mask the database/queue/worker checks. Booleans
+      // only — never the secret values themselves.
+      security: {
+        webhookSignatureBypass: isWebhookSignatureBypassEnabled(),
+        webhookSigningSecretConfigured: hasWebhookSigningSecret(),
+      },
       checks: {
         database,
         redis,
