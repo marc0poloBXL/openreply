@@ -76,6 +76,14 @@ export async function POST(request: NextRequest) {
             hadSignatureHeader: Boolean(signature),
             bodyLength: rawBody.length,
             bodyPreview: rawBody.slice(0, 200),
+            // Keep the received signature and the exact bytes it was computed
+            // over. Neither is a credential — the HMAC digest is one-way — but
+            // together they let an operator identify offline which app secret
+            // Meta actually signed with, instead of guessing one delivery at a
+            // time. This is the only way to tell when several candidate secrets
+            // are configured and all of them fail.
+            signatureHeader: signature,
+            rawBody,
           },
         },
       })
