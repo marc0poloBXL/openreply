@@ -60,11 +60,58 @@ async function checkQueue(): Promise<HealthCheck & { counts?: unknown }> {
   }
 }
 
+// How long a job may sit in "waiting" with nothing active before the queue is
+// reported as stalled.
+const QUEUE_STALL_THRESHOLD_MS = 3 * 60 * 1000;
+
+/**
+ * A dead queue consumer is the one failure a worker heartbeat cannot see.
+ *
+ * On 2026-12-21 the BullMQ consumer lost its Redis connection to an ECONNRESET
+ * storm while the worker process stayed up (its pollers keep it alive), so
+ * `worker.healthy` reported true for ~20 hours while five comment jobs sat in
+ * "waiting" untouched and no DM was sent. A heartbeat proves the process is
+ * alive, not that it is draining work. This check is what makes that visible.
+ */
+async function checkQueueDrain(): Promise<
+  HealthCheck & { oldestWaitingAgeMs?: number }
+> {
+  try {
+    const queue = getDMQueue();
+    // asc = true → oldest first, so index 0 is the longest-waiting job.
+    const [oldest] = await queue.getJobs(["waiting"], 0, 0, true);
+    if (!oldest) return { status: "ok" };
+
+    const ageMs = Date.now() - oldest.timestamp;
+    const activeCount = await queue.getActiveCount();
+
+    if (activeCount === 0 && ageMs > QUEUE_STALL_THRESHOLD_MS) {
+      return {
+        status: "error",
+        detail:
+          `oldest waiting job is ${Math.round(ageMs / 1000)}s old with ` +
+          `nothing active — the queue consumer is probably dead ` +
+          `(restart it: pm2 restart openreply-worker)`,
+        oldestWaitingAgeMs: ageMs,
+      };
+    }
+
+    return { status: "ok", oldestWaitingAgeMs: ageMs };
+  } catch (error) {
+    return {
+      status: "error",
+      detail:
+        error instanceof Error ? error.message : "Queue drain check failed",
+    };
+  }
+}
+
 export async function GET() {
-  const [database, redis, queue, worker] = await Promise.all([
+  const [database, redis, queue, queueDrain, worker] = await Promise.all([
     checkDatabase(),
     checkRedis(),
     checkQueue(),
+    checkQueueDrain(),
     getWorkerHealth().catch((error) => ({
       healthy: false,
       heartbeat: null,
@@ -77,6 +124,7 @@ export async function GET() {
     database.status === "ok" &&
     redis.status === "ok" &&
     queue.status === "ok" &&
+    queueDrain.status === "ok" &&
     worker.healthy;
 
   return NextResponse.json(
@@ -95,6 +143,7 @@ export async function GET() {
         database,
         redis,
         queue,
+        queueDrain,
         worker,
       },
     },
