@@ -664,6 +664,52 @@ async function processComment(job: Job<ProcessCommentJob>): Promise<void> {
           errorMessage: null,
         },
       });
+
+      // The campaign DM that just went out invites "reply with your zodiac
+      // sign", so keep the flow state in step with that message.
+      //
+      // A returning commenter's row is still at "done" from their previous
+      // cycle: their answer would land in the "decline" branch of
+      // processLeadMagnetAnswer and they would get "No worries at all" as the
+      // reply to their zodiac sign. A first-time commenter has no row at all,
+      // so their answer was treated as a fresh contact and re-asked the
+      // question. Re-open the flow in both cases; never disturb a delivery that
+      // is already in flight.
+      if (automation.dmLeadMagnetEnabled) {
+        const existing = await prisma.dmFlowState.findUnique({
+          where: {
+            automationId_userId: {
+              automationId: automation.id,
+              userId: commenterId,
+            },
+          },
+          select: { id: true, step: true },
+        });
+
+        const reopen = {
+          step: "ask_zodiac",
+          zodiacSign: null,
+          email: null,
+          attemptCount: 0,
+          lastMessageAt: new Date(),
+        };
+
+        if (!existing) {
+          await prisma.dmFlowState.create({
+            data: {
+              automationId: automation.id,
+              instagramAccountId: automation.instagramAccountId,
+              userId: commenterId,
+              ...reopen,
+            },
+          });
+        } else if (existing.step !== "awaiting_delivery") {
+          await prisma.dmFlowState.update({
+            where: { id: existing.id },
+            data: reopen,
+          });
+        }
+      }
     } catch (error) {
       await releaseWorkspaceDMReservation(
         automation.workspaceId,
