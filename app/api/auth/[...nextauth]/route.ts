@@ -13,7 +13,23 @@
  */
 
 const APP_ID = "1051360407668084";
-const APP_SECRET = "b2708ce0c790783fbf27c0dfcc0e1459";
+// Never inline this. It was hardcoded here until 2026-12-21, which is how the
+// credential ended up in a public repository and stayed valid for months.
+const APP_SECRET = (process.env.FACEBOOK_APP_SECRET || "").trim();
+
+/**
+ * Fail loudly when the secret is missing, instead of sending
+ * `client_secret=` to Meta and getting a confusing "Error validating client
+ * secret" back.
+ */
+function requireAppSecret(): string {
+  if (!APP_SECRET) {
+    throw new Error(
+      "FACEBOOK_APP_SECRET is not configured — cannot exchange Facebook tokens"
+    );
+  }
+  return APP_SECRET;
+}
 const API_VER = process.env.META_GRAPH_API_VERSION || "v26.0";
 // Newer API versions removed the link endpoints. Use v18.0 (known-working) for
 // all POST operations: /{pageId}/instagram_accounts, /{BM_ID}/owned_instagram_accounts,
@@ -94,7 +110,7 @@ async function handleOAuthCode(code: string, state: string | null, req: Request)
     const tokenUrl = new URL(`https://graph.facebook.com/${API_VER}/oauth/access_token`);
     tokenUrl.searchParams.set("client_id", APP_ID);
     tokenUrl.searchParams.set("redirect_uri", BASE + "/api/auth/token-helper");
-    tokenUrl.searchParams.set("client_secret", APP_SECRET);
+    tokenUrl.searchParams.set("client_secret", requireAppSecret());
     tokenUrl.searchParams.set("code", code);
     const tokenResp = await fetch(tokenUrl.toString());
     const tokenData = await tokenResp.json();
@@ -133,7 +149,7 @@ async function exchangeForLongToken(shortToken: string): Promise<string | null> 
   try {
     const exchangeResp = await fetch(
       `https://graph.facebook.com/${API_VER}/oauth/access_token?grant_type=fb_exchange_token` +
-      `&client_id=${APP_ID}&client_secret=${APP_SECRET}&fb_exchange_token=${encodeURIComponent(shortToken)}`
+      `&client_id=${APP_ID}&client_secret=${requireAppSecret()}&fb_exchange_token=${encodeURIComponent(shortToken)}`
     );
     const exchangeData = await exchangeResp.json();
     return exchangeData.access_token || null;
@@ -153,7 +169,7 @@ async function handleTokenPaste(rawToken: string, req: Request): Promise<Respons
       // Try again and capture the actual error
       const exchangeResp = await fetch(
         `https://graph.facebook.com/${API_VER}/oauth/access_token?grant_type=fb_exchange_token` +
-        `&client_id=${APP_ID}&client_secret=${APP_SECRET}&fb_exchange_token=${encodeURIComponent(rawToken.trim())}`
+        `&client_id=${APP_ID}&client_secret=${requireAppSecret()}&fb_exchange_token=${encodeURIComponent(rawToken.trim())}`
       );
       const exchangeData = await exchangeResp.json();
       return new Response(htmlPage("❌ Exchange Failed",
@@ -439,7 +455,7 @@ async function processLongToken(longLivedToken: string, req: Request): Promise<R
     // Try 3: App token (app_id|app_secret)
     if (!subscribed) {
       try {
-        const appToken = `${APP_ID}|${APP_SECRET}`;
+        const appToken = `${APP_ID}|${requireAppSecret()}`;
         const igSub = await fetch(
           `https://graph.facebook.com/${API_VER}/${IG_ID}/subscribed_apps`,
           {
